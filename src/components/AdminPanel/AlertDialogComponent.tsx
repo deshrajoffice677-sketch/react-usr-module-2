@@ -9,7 +9,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { AlertCircle, LockIcon, Ban, Loader2 } from 'lucide-react';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 
 interface AlertDialogProps {
   isSuspended?: string;
@@ -41,14 +41,14 @@ const AlertDialogComponent = ({
 }: AlertDialogProps) => {
   const [open, setOpen] = useState(false);
 
-  // Close dialog when loading ends and it was previously loading
-  const prevLoading = useRef(loading);
+  // Close dialog when loading completes
+  // This responds to an external state change (loading prop becoming false)
   useEffect(() => {
-    if (prevLoading.current && !loading && open) {
+    if (!loading && open) {
       setOpen(false);
     }
-    prevLoading.current = loading;
-  }, [loading, open]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading]);
 
   const AlertIcon =
     type === 'delete' ? AlertCircle : type === 'remove' ? Ban : LockIcon;
@@ -68,7 +68,7 @@ const AlertDialogComponent = ({
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>
-        <Button className={className} disabled={isSuspended === "Suspended" ? true : false} variant={type === 'delete' ? 'red' : 'outline'}>{heading}</Button>
+        <Button className={className} disabled={isSuspended === "Suspended"} variant={type === 'delete' ? 'red' : 'outline'}>{heading}</Button>
       </AlertDialogTrigger>
 
       <AlertDialogContent
@@ -129,5 +129,3 @@ const AlertDialogComponent = ({
 };
 
 export default AlertDialogComponent;
-
-
